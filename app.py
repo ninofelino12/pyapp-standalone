@@ -18,7 +18,7 @@ import yolo_detector as yd
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SERVER_IMAGE_DIR = os.environ.get('SERVER_IMAGE_DIR', os.path.join(BASE_DIR, 'server_images'))
 MODEL_PATH = os.environ.get('YOLO_MODEL_PATH', os.path.join(BASE_DIR, 'models', 'yolov8n.onnx'))
-PORT = int(os.environ.get('PYAPP_PORT') or (os.environ.get('PORT') if os.environ.get('PORT') not in (None, '', '8080') else '5000'))
+PORT = int(os.environ.get('PYAPP_PORT') or (os.environ.get('PORT') if os.environ.get('PORT') not in (None, '') else '8080'))
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 

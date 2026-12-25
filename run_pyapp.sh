@@ -9,7 +9,7 @@ if [ -f "$ROOT/.env" ]; then
   set +a
 fi
 
-PORT="${PYAPP_PORT:-5000}"
+PORT="${PYAPP_PORT:-8080}"
 echo "Starting pyapp (Flask) on :$PORT"
 if [ -x "$ROOT/.venv/bin/python" ]; then
   PYTHON="$ROOT/.venv/bin/python"
