@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Folder Server{% endblock %}
+{% block header %}Folder Server{% endblock %}
+{% block content %}
+<div class="grid">
+{% for f in folders %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>{{ f.name }}</strong>
+      <span class="pill">{{ f.count }} gambar</span>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+      <a class="btn" href="/folder/{{ f.name if f.name != '(root)' else '' }}">Lihat</a>
+      <a class="btn primary" href="/detect_page/{{ f.name if f.name != '(root)' else '' }}">Deteksi YOLO</a>
+    </div>
+  </div>
+{% endfor %}
+</div>
+{% if not folders %}<div class="empty">Belum ada folder.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Beranda{% endblock %}
+{% block header %}Album & YOLO{% endblock %}
+{% block content %}
+<div class="card">
+  <strong>Firestore</strong>
+  <span class="pill">{{ 'terhubung' if fs_ok else 'tidak terhubung' }}</span>
+  <div class="small" style="margin-top:6px;">{{ server_image_dir }}</div>
+</div>
+
+{% if fs_ok %}
+<h3 style="margin:12px 0 8px;">Album Firestore</h3>
+<div class="grid">
+{% for a in albums %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>{{ a.label }}</strong>
+      <span class="pill">{{ a.count }}</span>
+    </div>
+    {% if a.get('error') %}<div class="small" style="color:#ff5c5c;">{{ a.error }}</div>{% endif %}
+    <div class="grid" style="margin-top:8px;grid-template-columns:repeat(4,1fr);gap:4px;">
+      {% for it in a.preview %}
+      <a href="/image/{{ it.mode }}/{{ it.id }}" target="_blank"><img src="/image/{{ it.mode }}/{{ it.id }}" style="width:100%;height:60px;object-fit:cover;border-radius:6px;background:#000;" alt=""></a>
+      {% endfor %}
+    </div>
+    <div style="margin-top:8px;"><a class="btn primary" href="/album/{{ a.key }}">Buka album</a></div>
+  </div>
+{% endfor %}
+</div>
+{% else %}
+<div class="card">Firestore tidak terhubung. Periksa env.</div>
+{% endif %}
+
+<h3 style="margin:12px 0 8px;">Folder Server (YOLO)</h3>
+<div class="grid">
+{% for f in folders %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>{{ f.name }}</strong>
+      <span class="pill">{{ f.count }} gambar</span>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+      <a class="btn" href="/folder/{{ f.name if f.name != '(root)' else '' }}">Lihat</a>
+      <a class="btn primary" href="/detect_page/{{ f.name if f.name != '(root)' else '' }}">Deteksi YOLO</a>
+    </div>
+  </div>
+{% endfor %}
+</div>
+{% if not folders %}
+<div class="empty">Belum ada folder gambar di {{ server_image_dir }}</div>
+{% endif %}
+{% endblock %}

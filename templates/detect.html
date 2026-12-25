@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Deteksi {{ foldername }}{% endblock %}
+{% block header %}Deteksi YOLO - {{ foldername }}{% endblock %}
+{% block content %}
+<div style="margin-bottom:12px;">
+  <button class="btn primary" id="detectAll">Deteksi semua</button>
+  <span class="small" id="status"></span>
+</div>
+<div class="grid" id="grid">
+{% for img in images %}
+  <div class="thumb" data-rel="{{ img.rel }}">
+    <img src="/file/{{ img.rel }}" alt="{{ img.name }}" onclick="detectOne(this.closest('.thumb').querySelector('button'))">
+    <div class="meta">{{ img.name }}<div class="det" style="margin-top:4px;color:#5b8cff;"></div></div>
+    <div style="padding:6px;"><button class="btn" onclick="detectOne(this)">Deteksi</button></div>
+    <div class="crops" style="padding:6px;display:flex;flex-wrap:wrap;gap:4px;"></div>
+  </div>
+{% endfor %}
+</div>
+{% if not images %}<div class="empty">Tidak ada gambar.</div>{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+async function detectOne(btn) {
+  const card = btn.closest('.thumb');
+  const rel = card.getAttribute('data-rel');
+  const img = card.querySelector('img');
+  const det = card.querySelector('.det');
+  btn.disabled = true; btn.textContent = '...';
+  try {
+    const r = await fetch('/detect', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({path: rel})});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    img.src = 'data:image/jpeg;base64,' + j.image;
+    const cropsDiv = card.querySelector('.crops');
+    cropsDiv.innerHTML = '';
+    (j.crops || []).forEach((c, idx) => {
+      const d = j.detections[idx];
+      const el = document.createElement('img');
+      el.src = 'data:image/jpeg;base64,' + c;
+      el.style = 'width:60px;height:60px;object-fit:cover;border-radius:6px;background:#000;';
+      el.title = d ? (d.class + ' ' + Number(d.score).toFixed(2)) : '';
+      cropsDiv.appendChild(el);
+    });
+    const parts = {};
+    for (const d of j.detections) parts[d.class] = (parts[d.class]||0)+1;
+    const txt = Object.keys(parts).map(k=>k+':'+parts[k]).join(', ');
+    det.textContent = 'Objek: ' + j.count + (txt ? ' ('+txt+')' : '');
+  } catch (e) {
+    det.textContent = 'Gagal: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Deteksi';
+  }
+}
+document.getElementById('detectAll')?.addEventListener('click', async () => {
+  const btns = document.querySelectorAll('.thumb button');
+  const status = document.getElementById('status');
+  status.textContent = 'memproses...';
+  for (const b of btns) { await detectOne(b); }
+  status.textContent = 'selesai';
+});
+</script>
+{% endblock %}

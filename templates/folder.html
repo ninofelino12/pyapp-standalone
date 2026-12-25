@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Folder {{ foldername }}{% endblock %}
+{% block header %}Folder {{ foldername }}{% endblock %}
+{% block content %}
+<div class="grid">
+{% for img in images %}
+  <div class="thumb">
+    <img src="/file/{{ img.rel }}" alt="{{ img.name }}" style="cursor:pointer;" onclick="location.href='/detect_page/{{ foldername if foldername != '(root)' else '' }}'">
+    <div class="meta">{{ img.name }}</div>
+  </div>
+{% endfor %}
+</div>
+{% if not images %}<div class="empty">Tidak ada gambar.</div>{% endif %}
+<div style="margin-top:12px;"><a class="btn primary" href="/detect_page/{{ foldername }}">Deteksi YOLO</a></div>
+{% endblock %}
